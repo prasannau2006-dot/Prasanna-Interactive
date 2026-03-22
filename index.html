@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prasanna Interactive — Premium Web Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060608;--white:#f0ece4;--cream:#e2d9cc;--gold:#c8a96a;--gold2:#e8d5a3;
+  --muted:#5c5750;--surface:#0e0d0f;--surface2:#141318;--border:rgba(200,169,106,0.18);
+  --soft:rgba(255,255,255,0.05);--red:#e05c5c;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;overflow-x:hidden;}
+body{background:var(--bg);color:var(--white);font-family:'Syne',sans-serif;overflow-x:hidden;cursor:none;}
+
+/* ── LOADER ── */
+#loader{position:fixed;inset:0;z-index:10000;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;}
+.loader-logo{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:300;letter-spacing:0.12em;color:var(--white);opacity:0;animation:fadeUp 0.8s 0.3s forwards;}
+.loader-bar-wrap{width:200px;height:1px;background:rgba(255,255,255,0.1);}
+.loader-bar{height:1px;background:var(--gold);width:0%;transition:width 0.05s linear;}
+.loader-pct{font-size:11px;letter-spacing:0.25em;color:var(--muted);margin-top:8px;opacity:0;animation:fadeUp 0.8s 0.5s forwards;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeOut{to{opacity:0;pointer-events:none;}}
+
+/* ── CURSOR ── */
+#cur{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .25s,height .25s,background .25s,border-radius .25s;}
+#cur-ring{position:fixed;width:40px;height:40px;border:1px solid rgba(200,169,106,0.45);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .3s;}
+body.hover-active #cur{width:16px;height:16px;background:var(--gold2);}
+body.hover-active #cur-ring{width:60px;height:60px;border-color:rgba(200,169,106,0.7);}
+body.click-active #cur{transform:translate(-50%,-50%) scale(0.6);}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:22px 52px;display:flex;justify-content:space-between;align-items:center;transition:background .4s,padding .4s;}
+nav.scrolled{background:rgba(6,6,8,0.92);backdrop-filter:blur(12px);padding:16px 52px;border-bottom:1px solid var(--soft);}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;letter-spacing:0.1em;color:var(--white);text-decoration:none;display:flex;align-items:center;gap:4px;}
+.nav-logo span{color:var(--gold);}
+.nav-links{display:flex;gap:36px;list-style:none;}
+.nav-links a{font-size:10px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);text-decoration:none;position:relative;transition:color .3s;}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--gold);transition:width .35s;}
+.nav-links a:hover{color:var(--gold);}
+.nav-links a:hover::after{width:100%;}
+.nav-cta{font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--bg);background:var(--gold);padding:11px 24px;text-decoration:none;transition:background .3s,transform .2s;}
+.nav-cta:hover{background:var(--gold2);transform:translateY(-2px);}
+
+/* ── MENU OVERLAY ── */
+.menu-btn{display:none;flex-direction:column;gap:5px;cursor:none;padding:4px;}
+.menu-btn span{display:block;width:24px;height:1px;background:var(--white);transition:all .35s;}
+.menu-btn.open span:nth-child(1){transform:translateY(6px) rotate(45deg);}
+.menu-btn.open span:nth-child(2){opacity:0;transform:translateX(-8px);}
+.menu-btn.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg);}
+#menu-overlay{position:fixed;inset:0;z-index:400;background:rgba(6,6,8,0.97);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .5s;}
+#menu-overlay.open{opacity:1;pointer-events:all;}
+.overlay-links{display:flex;flex-direction:column;gap:24px;text-align:center;}
+.overlay-links a{font-family:'Cormorant Garamond',serif;font-size:clamp(40px,8vw,72px);font-weight:300;color:var(--white);text-decoration:none;letter-spacing:-0.02em;transition:color .3s,transform .3s;display:block;transform:translateY(20px);opacity:0;}
+#menu-overlay.open .overlay-links a{opacity:1;transform:translateY(0);}
+#menu-overlay.open .overlay-links a:nth-child(1){transition-delay:0.1s;}
+#menu-overlay.open .overlay-links a:nth-child(2){transition-delay:0.18s;}
+#menu-overlay.open .overlay-links a:nth-child(3){transition-delay:0.26s;}
+#menu-overlay.open .overlay-links a:nth-child(4){transition-delay:0.34s;}
+.overlay-links a:hover{color:var(--gold);}
+
+/* ── CANVAS 3D INTRO ── */
+#canvas-hero{position:absolute;inset:0;z-index:0;}
+.hero{min-height:100vh;position:relative;overflow:hidden;display:flex;align-items:center;}
+.hero-grid-bg{position:absolute;inset:0;z-index:1;opacity:0.05;background-image:linear-gradient(rgba(200,169,106,1) 1px,transparent 1px),linear-gradient(90deg,rgba(200,169,106,1) 1px,transparent 1px);background-size:70px 70px;transform-origin:center;animation:gridDrift 20s ease-in-out infinite alternate;}
+@keyframes gridDrift{0%{transform:perspective(600px) rotateX(4deg) scale(1.05);}100%{transform:perspective(600px) rotateX(6deg) scale(1.08);}}
+.hero-content{position:relative;z-index:2;padding:0 52px;width:100%;padding-top:100px;}
+.hero-eyebrow{font-size:10px;font-weight:700;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:28px;display:flex;align-items:center;gap:14px;opacity:0;transform:translateY(20px);animation:fadeUp 1s 1.5s forwards;}
+.hero-eyebrow::before{content:'';width:40px;height:1px;background:var(--gold);}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(60px,9vw,130px);font-weight:300;line-height:0.9;letter-spacing:-0.03em;overflow:hidden;}
+.hero-title .word{display:inline-block;opacity:0;transform:translateY(100%);animation:wordUp 1s forwards;margin-right:0.15em;}
+.hero-title em{font-style:italic;color:var(--gold);}
+.hero-title .w1{animation-delay:1.6s;}.hero-title .w2{animation-delay:1.75s;}.hero-title .w3{animation-delay:1.9s;}.hero-title .w4{animation-delay:2.05s;}.hero-title .w5{animation-delay:2.2s;}
+@keyframes wordUp{to{opacity:1;transform:translateY(0);}}
+.hero-sub{font-size:14px;line-height:1.9;color:var(--muted);max-width:420px;margin-top:32px;opacity:0;animation:fadeUp 1s 2.4s forwards;}
+.hero-actions{display:flex;gap:20px;align-items:center;margin-top:44px;opacity:0;animation:fadeUp 1s 2.6s forwards;}
+.btn-primary{font-size:10px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--bg);background:var(--gold);padding:16px 36px;text-decoration:none;transition:background .3s,transform .3s;display:inline-block;}
+.btn-primary:hover{background:var(--gold2);transform:translateY(-3px);}
+.btn-ghost{font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--white);text-decoration:none;display:flex;align-items:center;gap:10px;transition:color .3s;}
+.btn-ghost .arr{transition:transform .3s;}
+.btn-ghost:hover{color:var(--gold);}
+.btn-ghost:hover .arr{transform:translateX(6px);}
+.hero-stats{position:absolute;right:52px;bottom:60px;z-index:2;display:flex;gap:48px;opacity:0;animation:fadeUp 1s 2.8s forwards;}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:300;color:var(--white);line-height:1;}
+.stat-key{font-size:9px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+.scroll-hint{position:absolute;bottom:28px;left:52px;z-index:2;display:flex;align-items:center;gap:12px;opacity:0;animation:fadeUp 1s 3s forwards;}
+.scroll-line{width:1px;height:60px;background:rgba(200,169,106,0.3);position:relative;overflow:hidden;}
+.scroll-line::after{content:'';position:absolute;top:-60px;left:0;width:1px;height:60px;background:var(--gold);animation:scrollAnim 2s 3s infinite;}
+@keyframes scrollAnim{0%{top:-60px;}100%{top:60px;}}
+.scroll-txt{font-size:9px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:var(--muted);writing-mode:vertical-rl;}
+
+/* ── MARQUEE ── */
+.marquee-wrap{background:var(--gold);overflow:hidden;padding:13px 0;}
+.marquee-track{display:flex;white-space:nowrap;animation:marquee 30s linear infinite;}
+.marquee-track:hover{animation-play-state:paused;}
+.marquee-item{font-size:10px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:var(--bg);padding:0 28px;flex-shrink:0;display:flex;align-items:center;gap:28px;}
+.mdot{width:3px;height:3px;border-radius:50%;background:rgba(0,0,0,0.3);}
+@keyframes marquee{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+
+/* ── SECTION BASE ── */
+section{padding:120px 52px;}
+.s-label{font-size:10px;font-weight:700;letter-spacing:0.28em;text-transform:uppercase;color:var(--gold);margin-bottom:18px;display:flex;align-items:center;gap:12px;}
+.s-label::before{content:'';width:24px;height:1px;background:var(--gold);}
+.s-title{font-family:'Cormorant Garamond',serif;font-size:clamp(40px,5.5vw,76px);font-weight:300;line-height:1.02;letter-spacing:-0.025em;}
+.s-title em{font-style:italic;color:var(--gold);}
+
+/* ── PARALLAX INTRO STRIP ── */
+.parallax-strip{height:60vh;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.parallax-bg{position:absolute;inset:-20%;background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(200,169,106,0.07) 0%,transparent 70%);will-change:transform;}
+.parallax-text{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,5vw,64px);font-weight:300;line-height:1.3;text-align:center;max-width:860px;color:var(--cream);z-index:1;position:relative;}
+.parallax-text em{font-style:italic;color:var(--gold);}
+
+/* ── WORK / PROJECTS ── */
+.work-section{background:var(--bg);}
+.work-intro{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end;margin-bottom:80px;}
+.work-intro-right{font-size:14px;line-height:1.9;color:var(--muted);}
+.projects{display:flex;flex-direction:column;gap:2px;}
+
+/* PROJECT CARD */
+.project{background:var(--surface);border:1px solid var(--soft);overflow:hidden;position:relative;transition:border-color .4s;}
+.project:hover{border-color:var(--border);}
+.project-inner{display:grid;grid-template-columns:1fr 1fr;min-height:480px;}
+.project-info{padding:56px;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid var(--soft);}
+.project-num{font-family:'Cormorant Garamond',serif;font-size:80px;font-weight:300;color:rgba(200,169,106,0.1);line-height:1;margin-bottom:28px;}
+.project-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+.project-tag{font-size:9px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);border:1px solid var(--border);padding:5px 12px;transition:background .3s,color .3s;}
+.project:hover .project-tag{background:var(--border);color:var(--white);}
+.project-name{font-family:'Cormorant Garamond',serif;font-size:46px;font-weight:300;line-height:1.05;margin-bottom:16px;}
+.project-name em{font-style:italic;}
+.project-desc{font-size:13px;line-height:1.9;color:var(--muted);margin-bottom:32px;}
+.project-results{display:flex;gap:32px;}
+.r-val{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:300;color:var(--gold);line-height:1;}
+.r-key{font-size:9px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+.project-visual{position:relative;overflow:hidden;background:var(--surface2);min-height:480px;}
+.project-visual-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:transform .8s cubic-bezier(.25,.8,.25,1);}
+.project:hover .project-visual-wrap{transform:scale(1.04);}
+
+/* ── MOCKUP: LUXURY RE ── */
+.m-re{width:100%;height:100%;background:#09080a;position:relative;overflow:hidden;}
+.m-re-glow{position:absolute;top:-30%;left:50%;transform:translateX(-50%);width:120%;height:80%;background:radial-gradient(ellipse,rgba(200,169,106,0.1) 0%,transparent 65%);}
+.m-re-grid{position:absolute;inset:0;opacity:0.04;background-image:linear-gradient(rgba(200,169,106,1) 1px,transparent 1px),linear-gradient(90deg,rgba(200,169,106,1) 1px,transparent 1px);background-size:60px 60px;}
+.m-re-orb{position:absolute;border-radius:50%;animation:orbF 6s ease-in-out infinite;border:1px solid rgba(200,169,106,0.18);}
+.orb-a{width:100px;height:100px;top:40px;right:40px;background:radial-gradient(circle at 35% 35%,rgba(200,169,106,0.2),transparent 65%);animation-delay:0s;}
+.orb-b{width:50px;height:50px;bottom:80px;right:70px;background:radial-gradient(circle,rgba(200,169,106,0.15),transparent 70%);animation-delay:-2s;}
+.orb-c{width:28px;height:28px;top:120px;left:50px;background:radial-gradient(circle,rgba(200,169,106,0.2),transparent 70%);animation-delay:-4s;}
+@keyframes orbF{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-14px) scale(1.06);}}
+.m-re-nav{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 28px;border-bottom:1px solid rgba(200,169,106,0.12);}
+.m-logo{font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:300;color:#e8e0d4;letter-spacing:0.1em;}
+.m-nav-links{display:flex;gap:18px;}
+.m-nav-l{font-size:7px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#5c5750;}
+.m-body{position:absolute;top:58px;inset:auto 0 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
+.m-tag{font-size:8px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:#c8a96a;margin-bottom:10px;}
+.m-title{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:300;color:#f0ece4;text-align:center;line-height:1.05;margin-bottom:6px;}
+.m-title em{font-style:italic;}
+.m-sub{font-size:7px;letter-spacing:0.12em;color:#5c5750;text-align:center;margin-bottom:18px;}
+.m-img{width:290px;height:140px;background:linear-gradient(135deg,#1c1a20 0%,#2a2530 50%,#1c1a20 100%);position:relative;overflow:hidden;margin-bottom:14px;}
+.m-img-lines{position:absolute;inset:0;opacity:0.12;background-image:repeating-linear-gradient(0deg,transparent,transparent 20px,rgba(200,169,106,.5) 20px,rgba(200,169,106,.5) 21px),repeating-linear-gradient(90deg,transparent,transparent 30px,rgba(200,169,106,.5) 30px,rgba(200,169,106,.5) 31px);}
+.m-img-lbl{position:absolute;bottom:8px;right:8px;font-size:7px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#c8a96a;background:rgba(9,8,10,.85);padding:3px 8px;}
+.m-details{display:flex;gap:24px;}
+.m-d-val{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;color:#c8a96a;text-align:center;line-height:1;}
+.m-d-key{font-size:7px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#5c5750;margin-top:2px;text-align:center;}
+
+/* ── MOCKUP: LAW FIRM ── */
+.m-law{width:100%;height:100%;background:#f4f0e8;position:relative;overflow:hidden;}
+.m-law-acc{position:absolute;top:0;left:0;width:4px;bottom:0;background:#1a1714;}
+.m-law-nav{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:16px 28px 16px 32px;border-bottom:1px solid rgba(26,23,20,.1);}
+.m-law-logo{font-family:'Cormorant Garamond',serif;font-size:13px;font-weight:500;letter-spacing:.08em;color:#1a1714;}
+.m-law-links{display:flex;gap:16px;}
+.m-law-link{font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#888;}
+.m-law-body{position:absolute;top:50px;inset:auto 0 0 0;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;}
+.m-law-l{padding:24px 20px 20px 32px;display:flex;flex-direction:column;justify-content:center;}
+.m-law-tag{font-size:8px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#c8a96a;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.m-law-tag::before{content:'';width:18px;height:1px;background:#c8a96a;}
+.m-law-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:400;color:#1a1714;line-height:1.1;margin-bottom:10px;}
+.m-law-title em{font-style:italic;}
+.m-law-desc{font-size:8px;line-height:1.7;color:#888;margin-bottom:14px;}
+.m-law-btn{font-size:7px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#f4f0e8;background:#1a1714;padding:7px 14px;display:inline-block;width:fit-content;}
+.m-law-r{background:#1a1714;position:relative;overflow:hidden;}
+.m-law-r-grid{position:absolute;inset:0;opacity:.06;background-image:linear-gradient(rgba(200,169,106,1) 1px,transparent 1px),linear-gradient(90deg,rgba(200,169,106,1) 1px,transparent 1px);background-size:28px 28px;}
+.m-law-orb{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:160px;height:160px;border-radius:50%;background:radial-gradient(circle at 38% 33%,rgba(200,169,106,.2),transparent 60%);border:1px solid rgba(200,169,106,.12);animation:orbF 7s ease-in-out infinite;}
+.m-law-orb2{position:absolute;top:28%;right:18%;width:55px;height:55px;border-radius:50%;background:radial-gradient(circle,rgba(200,169,106,.12),transparent 70%);border:1px solid rgba(200,169,106,.08);animation:orbF 5s ease-in-out infinite;animation-delay:-2s;}
+.m-law-svcs{position:absolute;bottom:14px;left:14px;right:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;}
+.m-svc{background:rgba(200,169,106,.07);border:1px solid rgba(200,169,106,.1);padding:6px 8px;}
+.m-svc-title{font-size:7px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#c8a96a;margin-bottom:2px;}
+.m-svc-desc{font-size:6px;color:#5c5750;line-height:1.5;}
+
+/* ── MOCKUP: LANDING PAGE ── */
+.m-lp{width:100%;height:100%;background:#04030e;position:relative;overflow:hidden;}
+.m-lp-g1{position:absolute;top:-20%;left:50%;transform:translateX(-50%);width:100%;height:70%;background:radial-gradient(ellipse,rgba(139,92,246,.12) 0%,transparent 65%);}
+.m-lp-g2{position:absolute;bottom:10%;right:-10%;width:50%;height:50%;background:radial-gradient(ellipse,rgba(200,169,106,.08) 0%,transparent 65%);}
+.m-lp-nav{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 24px;}
+.m-lp-logo{font-family:'Cormorant Garamond',serif;font-size:13px;font-weight:300;color:#e0dcd4;letter-spacing:.1em;}
+.m-lp-cta{font-size:7px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#04030e;background:#c8a96a;padding:5px 11px;}
+.m-lp-orb{position:absolute;border-radius:50%;animation:orbF 7s ease-in-out infinite;}
+.lp-o1{width:65px;height:65px;top:60px;right:44px;background:radial-gradient(circle,rgba(139,92,246,.2),transparent 70%);border:1px solid rgba(139,92,246,.14);}
+.lp-o2{width:32px;height:32px;top:90px;left:32px;animation-delay:-3s;background:radial-gradient(circle,rgba(200,169,106,.2),transparent 70%);border:1px solid rgba(200,169,106,.14);}
+.lp-o3{width:16px;height:16px;bottom:55px;right:85px;animation-delay:-5s;background:radial-gradient(circle,rgba(139,92,246,.3),transparent 70%);}
+.m-lp-body{position:absolute;top:44px;inset:auto 0 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 24px;text-align:center;}
+.m-lp-badge{font-size:8px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#8b5cf6;border:1px solid rgba(139,92,246,.28);padding:4px 12px;border-radius:20px;margin-bottom:12px;background:rgba(139,92,246,.07);}
+.m-lp-title{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:#f0ece4;line-height:1.05;margin-bottom:8px;}
+.m-lp-title em{font-style:italic;color:#c8a96a;}
+.m-lp-sub{font-size:8px;color:#5c5750;line-height:1.7;margin-bottom:18px;max-width:240px;}
+.m-lp-form{display:flex;gap:5px;margin-bottom:18px;width:260px;}
+.m-lp-in{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);padding:7px 11px;font-size:8px;color:#e0dcd4;}
+.m-lp-sub-btn{font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#04030e;background:#c8a96a;padding:7px 14px;border:none;white-space:nowrap;}
+.m-lp-metrics{display:flex;gap:26px;}
+.m-lp-mv{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:#c8a96a;text-align:center;line-height:1;}
+.m-lp-mk{font-size:7px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#5c5750;margin-top:2px;text-align:center;}
+
+/* ── INTERACTIVE CARDS (Services) ── */
+.services-section{background:var(--surface);border-top:1px solid var(--soft);}
+.svc-header{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end;margin-bottom:64px;}
+.svc-header-right{font-size:14px;line-height:1.9;color:var(--muted);}
+.svc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--soft);}
+.svc-card{background:var(--surface);padding:40px 28px;position:relative;overflow:hidden;transition:background .35s;cursor:none;}
+.svc-card::before{content:'';position:absolute;bottom:0;left:0;width:100%;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.25,.8,.25,1);}
+.svc-card:hover{background:var(--surface2);}
+.svc-card:hover::before{transform:scaleX(1);}
+.svc-card:hover .svc-icon-wrap{transform:rotate(8deg) scale(1.1);border-color:var(--gold);}
+.svc-card:hover .svc-name{color:var(--gold);}
+.svc-card:hover .svc-arr{transform:translate(4px,-4px);opacity:1;}
+.svc-icon-wrap{width:44px;height:44px;border:1px solid var(--soft);display:flex;align-items:center;justify-content:center;margin-bottom:24px;transition:transform .35s,border-color .35s;}
+.svc-icon-wrap svg{width:18px;height:18px;stroke:var(--gold);fill:none;stroke-width:1.5;}
+.svc-name{font-size:16px;font-weight:600;color:var(--white);margin-bottom:12px;transition:color .3s;}
+.svc-desc{font-size:12px;line-height:1.8;color:var(--muted);}
+.svc-price{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:var(--gold);margin-top:24px;}
+.svc-arr{position:absolute;top:28px;right:28px;font-size:18px;color:var(--muted);opacity:0;transition:transform .3s,opacity .3s;}
+
+/* ── PRICING ── */
+.pricing-section{background:var(--bg);}
+.pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:64px;}
+.price-card{background:var(--surface);border:1px solid var(--soft);padding:48px;position:relative;overflow:hidden;transition:border-color .4s,transform .4s;}
+.price-card:hover{border-color:var(--border);transform:translateY(-6px);}
+.price-card.featured{border-color:var(--border);}
+.price-card.featured::before{content:'Most Popular';position:absolute;top:20px;right:20px;font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--bg);background:var(--gold);padding:4px 12px;}
+.price-label{font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;}
+.price-name{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:300;color:var(--white);margin-bottom:8px;}
+.price-amount{font-family:'Cormorant Garamond',serif;font-size:72px;font-weight:300;color:var(--white);line-height:1;margin-bottom:6px;}
+.price-amount span{font-size:28px;color:var(--muted);}
+.price-total{font-size:12px;color:var(--muted);margin-bottom:32px;}
+.price-breakdown{display:flex;flex-direction:column;gap:10px;margin-bottom:32px;padding-bottom:32px;border-bottom:1px solid var(--soft);}
+.price-line{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);}
+.price-line .pval{color:var(--white);font-weight:500;}
+.price-bonuses{margin-bottom:32px;}
+.bonus-label{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.bonus-item{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--white);margin-bottom:8px;}
+.bonus-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);flex-shrink:0;}
+.price-cta{width:100%;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--bg);background:var(--gold);padding:16px;border:none;cursor:none;transition:background .3s,transform .2s;display:block;text-align:center;text-decoration:none;}
+.price-cta:hover{background:var(--gold2);transform:translateY(-2px);}
+
+/* ── PROCESS ── */
+.process-section{background:var(--surface);border-top:1px solid var(--soft);}
+.process-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:40px;margin-top:64px;}
+.p-step{position:relative;}
+.p-step::after{content:'→';position:absolute;top:2px;right:-20px;font-size:16px;color:var(--soft);}
+.p-step:last-child::after{display:none;}
+.p-num{font-family:'Cormorant Garamond',serif;font-size:70px;font-weight:300;color:rgba(200,169,106,.1);line-height:1;margin-bottom:14px;}
+.p-name{font-size:16px;font-weight:600;color:var(--white);margin-bottom:8px;}
+.p-desc{font-size:12px;line-height:1.8;color:var(--muted);}
+
+/* ── INTERACTIVE CAROUSEL ── */
+.carousel-section{background:var(--bg);overflow:hidden;}
+.carousel-track-wrap{overflow:hidden;margin-top:64px;position:relative;}
+.carousel-track{display:flex;gap:20px;transition:transform .7s cubic-bezier(.25,.8,.25,1);}
+.c-card{flex-shrink:0;width:380px;background:var(--surface);border:1px solid var(--soft);padding:40px;position:relative;overflow:hidden;transition:border-color .35s,transform .35s;}
+.c-card:hover{border-color:var(--border);transform:translateY(-8px);}
+.c-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity .35s;}
+.c-card:hover::after{opacity:1;}
+.c-num{font-family:'Cormorant Garamond',serif;font-size:56px;font-weight:300;color:rgba(200,169,106,.1);line-height:1;margin-bottom:16px;}
+.c-title{font-size:18px;font-weight:600;color:var(--white);margin-bottom:10px;}
+.c-desc{font-size:13px;line-height:1.8;color:var(--muted);}
+.carousel-controls{display:flex;gap:14px;margin-top:36px;}
+.c-btn{width:48px;height:48px;border:1px solid var(--border);background:transparent;color:var(--gold);font-size:18px;cursor:none;display:flex;align-items:center;justify-content:center;transition:background .3s,transform .2s;}
+.c-btn:hover{background:var(--border);transform:scale(1.08);}
+.c-dots{display:flex;gap:8px;align-items:center;margin-left:8px;}
+.c-dot{width:6px;height:6px;border-radius:50%;background:var(--muted);transition:background .3s,transform .3s;cursor:none;}
+.c-dot.active{background:var(--gold);transform:scale(1.3);}
+
+/* ── FOUNDER ── */
+.founder-section{background:var(--surface2);border-top:1px solid var(--soft);}
+.founder-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;margin-top:64px;}
+.founder-visual{position:relative;}
+.founder-avatar{width:100%;aspect-ratio:4/5;background:var(--surface);border:1px solid var(--border);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.founder-initials{font-family:'Cormorant Garamond',serif;font-size:120px;font-weight:300;color:rgba(200,169,106,.15);line-height:1;}
+.founder-badge{position:absolute;bottom:24px;left:24px;right:24px;background:rgba(6,6,8,.9);border:1px solid var(--border);padding:16px 20px;backdrop-filter:blur(8px);}
+.f-name{font-size:16px;font-weight:600;color:var(--white);margin-bottom:3px;}
+.f-title{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);}
+.founder-info{}
+.founder-quote{font-family:'Cormorant Garamond',serif;font-size:clamp(24px,3vw,38px);font-weight:300;line-height:1.3;color:var(--white);margin-bottom:32px;}
+.founder-quote em{font-style:italic;color:var(--gold);}
+.founder-desc{font-size:14px;line-height:1.9;color:var(--muted);margin-bottom:32px;}
+.founder-contact{display:flex;flex-direction:column;gap:10px;}
+.f-contact-item{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);}
+.f-contact-item a{color:var(--white);text-decoration:none;transition:color .3s;}
+.f-contact-item a:hover{color:var(--gold);}
+.f-icon{width:20px;height:20px;flex-shrink:0;}
+.f-icon svg{width:16px;height:16px;stroke:var(--gold);fill:none;stroke-width:1.5;}
+
+/* ── CONTACT ── */
+.contact-section{background:var(--bg);text-align:center;}
+.contact-email{font-family:'Cormorant Garamond',serif;font-size:clamp(24px,4vw,56px);font-weight:300;color:var(--white);display:block;text-decoration:none;margin:36px auto;letter-spacing:-.02em;transition:color .3s;cursor:none;word-break:break-all;}
+.contact-email:hover{color:var(--gold);}
+.contact-sub{font-size:14px;color:var(--muted);max-width:440px;margin:0 auto 48px;line-height:1.8;}
+.contact-ctas{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+.contact-phone{font-size:18px;color:var(--muted);margin:0 auto 8px;letter-spacing:.04em;}
+.contact-phone a{color:var(--white);text-decoration:none;transition:color .3s;}
+.contact-phone a:hover{color:var(--gold);}
+
+/* ── FOOTER ── */
+footer{background:var(--surface);border-top:1px solid var(--soft);padding:32px 52px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+.f-logo{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:300;letter-spacing:.1em;color:var(--muted);}
+.f-logo span{color:var(--gold);}
+.f-copy{font-size:10px;color:var(--muted);letter-spacing:.08em;}
+.f-links{display:flex;gap:24px;}
+.f-link{font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .3s;}
+.f-link:hover{color:var(--gold);}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .8s ease,transform .8s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.reveal-left{opacity:0;transform:translateX(-40px);transition:opacity .8s ease,transform .8s ease;}
+.reveal-left.visible{opacity:1;transform:translateX(0);}
+.reveal-right{opacity:0;transform:translateX(40px);transition:opacity .8s ease,transform .8s ease;}
+.reveal-right.visible{opacity:1;transform:translateX(0);}
+.d1{transition-delay:.1s;}.d2{transition-delay:.2s;}.d3{transition-delay:.3s;}.d4{transition-delay:.4s;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){
+  .nav-links{display:none;}
+  .menu-btn{display:flex;}
+  .nav-cta{display:none;}
+  .hero-content{padding:0 24px;}
+  .hero-stats{position:static;margin-top:48px;flex-wrap:wrap;gap:28px;}
+  section{padding:80px 24px;}
+  .work-intro{grid-template-columns:1fr;gap:20px;}
+  .project-inner{grid-template-columns:1fr;}
+  .project-visual{min-height:360px;}
+  .project-info{border-right:none;border-bottom:1px solid var(--soft);}
+  .svc-header{grid-template-columns:1fr;gap:20px;}
+  .svc-grid{grid-template-columns:1fr 1fr;}
+  .pricing-grid{grid-template-columns:1fr;}
+  .process-grid{grid-template-columns:1fr 1fr;}
+  .founder-grid{grid-template-columns:1fr;gap:40px;}
+  footer{flex-direction:column;text-align:center;}
+}
+@media(max-width:640px){
+  nav{padding:18px 20px;}
+  .hero-title{font-size:clamp(48px,12vw,80px);}
+  .svc-grid{grid-template-columns:1fr;}
+  .process-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">Prasanna Interactive</div>
+  <div class="loader-bar-wrap"><div class="loader-bar" id="lbar"></div></div>
+  <div class="loader-pct" id="lpct">0%</div>
+</div>
+
+<!-- CURSOR -->
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- MENU OVERLAY -->
+<div id="menu-overlay">
+  <div class="overlay-links">
+    <a href="#work" onclick="closeMenu()">Work</a>
+    <a href="#services" onclick="closeMenu()">Services</a>
+    <a href="#pricing" onclick="closeMenu()">Pricing</a>
+    <a href="#contact" onclick="closeMenu()">Contact</a>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">Prasanna<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#work">Work</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Start a project</a>
+  <div class="menu-btn" id="menuBtn" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <canvas id="canvas-hero"></canvas>
+  <div class="hero-grid-bg"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">High-Converting Digital Experiences</div>
+    <h1 class="hero-title">
+      <span class="word w1">We</span>
+      <span class="word w2">build</span>
+      <span class="word w3">sites</span>
+      <br>
+      <span class="word w4">that</span>
+      <span class="word w5"><em>convert.</em></span>
+    </h1>
+    <p class="hero-sub">Prasanna Interactive crafts luxury-grade web experiences — 3D immersive, conversion-obsessed, and built for premium brands across the UK, US, Kuwait &amp; beyond.</p>
+    <div class="hero-actions">
+      <a href="#work" class="btn-primary">See our work</a>
+      <a href="#contact" class="btn-ghost">Start a project <span class="arr">→</span></a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div><div class="stat-val">$2M+</div><div class="stat-key">Revenue influenced</div></div>
+    <div><div class="stat-val">3.4×</div><div class="stat-key">Avg conversion lift</div></div>
+    <div><div class="stat-val">18</div><div class="stat-key">Projects delivered</div></div>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span class="scroll-txt">Scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">Luxury Real Estate<span class="mdot"></span></div>
+    <div class="marquee-item">Law Firms<span class="mdot"></span></div>
+    <div class="marquee-item">3D Spline Experiences<span class="mdot"></span></div>
+    <div class="marquee-item">Landing Pages<span class="mdot"></span></div>
+    <div class="marquee-item">Conversion Optimization<span class="mdot"></span></div>
+    <div class="marquee-item">Kuwait · UK · US · Europe<span class="mdot"></span></div>
+    <div class="marquee-item">Prasanna Interactive<span class="mdot"></span></div>
+    <div class="marquee-item">Luxury Real Estate<span class="mdot"></span></div>
+    <div class="marquee-item">Law Firms<span class="mdot"></span></div>
+    <div class="marquee-item">3D Spline Experiences<span class="mdot"></span></div>
+    <div class="marquee-item">Landing Pages<span class="mdot"></span></div>
+    <div class="marquee-item">Conversion Optimization<span class="mdot"></span></div>
+    <div class="marquee-item">Kuwait · UK · US · Europe<span class="mdot"></span></div>
+    <div class="marquee-item">Prasanna Interactive<span class="mdot"></span></div>
+  </div>
+</div>
+
+<!-- PARALLAX STRIP -->
+<div class="parallax-strip">
+  <div class="parallax-bg" id="pxBg"></div>
+  <p class="parallax-text" id="pxTxt">
+    "Your website is either <em>making you money</em><br>or costing you clients — there is no middle ground."
+  </p>
+</div>
+
+<!-- WORK -->
+<section id="work" class="work-section">
+  <div class="work-intro">
+    <div>
+      <div class="s-label reveal">Selected work</div>
+      <h2 class="s-title reveal d1">Projects that <em>convert</em></h2>
+    </div>
+    <p class="work-intro-right reveal d2">Every project is designed around one goal: making our clients more money. Beautiful design is the vehicle. Revenue is the destination.</p>
+  </div>
+
+  <div class="projects">
+    <!-- PROJECT 1 -->
+    <div class="project reveal">
+      <div class="project-inner">
+        <div class="project-info">
+          <div>
+            <div class="project-num">01</div>
+            <div class="project-tags">
+              <span class="project-tag">Luxury Real Estate</span>
+              <span class="project-tag">3D Experience</span>
+              <span class="project-tag">UK</span>
+            </div>
+            <h3 class="project-name">Belgravia <em>Estates</em></h3>
+            <p class="project-desc">A London-based ultra-luxury property firm serving UHNW clients. Their 6-year-old WordPress site was losing qualified leads to competitors. We rebuilt their entire digital presence — cinematic design, Spline-powered 3D property explorer, and a gated off-market listings portal.</p>
+          </div>
+          <div class="project-results">
+            <div><div class="r-val">+340%</div><div class="r-key">Enquiry rate</div></div>
+            <div><div class="r-val">£28M</div><div class="r-key">Listings in 90 days</div></div>
+            <div><div class="r-val">$8,500</div><div class="r-key">Project value</div></div>
+          </div>
+        </div>
+        <div class="project-visual">
+          <div class="project-visual-wrap">
+            <div class="m-re">
+              <div class="m-re-glow"></div><div class="m-re-grid"></div>
+              <div class="m-re-orb orb-a"></div><div class="m-re-orb orb-b"></div><div class="m-re-orb orb-c"></div>
+              <div class="m-re-nav"><div class="m-logo">Belgravia Estates</div><div class="m-nav-links"><span class="m-nav-l">Properties</span><span class="m-nav-l">Off-Market</span><span class="m-nav-l">Contact</span></div></div>
+              <div class="m-body">
+                <div class="m-tag">— Off-Market · Exclusive Access</div>
+                <div class="m-title">Knightsbridge<br><em>Penthouse</em></div>
+                <div class="m-sub">London SW1X · Available to private members</div>
+                <div class="m-img"><div class="m-img-lines"></div><div class="m-img-lbl">3D View Available</div></div>
+                <div class="m-details">
+                  <div><div class="m-d-val">£18.5M</div><div class="m-d-key">Guide Price</div></div>
+                  <div><div class="m-d-val">6,200</div><div class="m-d-key">Sq Ft</div></div>
+                  <div><div class="m-d-val">5</div><div class="m-d-key">Bedrooms</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECT 2 -->
+    <div class="project reveal">
+      <div class="project-inner">
+        <div class="project-info">
+          <div>
+            <div class="project-num">02</div>
+            <div class="project-tags">
+              <span class="project-tag">Law Firm</span>
+              <span class="project-tag">Redesign</span>
+              <span class="project-tag">US</span>
+            </div>
+            <h3 class="project-name">Harrington <em>&amp; Cole</em></h3>
+            <p class="project-desc">A boutique Manhattan M&amp;A law firm with $320M in annual billings. Their website looked like 2012. No conversion funnel, no authority signals, attorney bios reading like resumes. We delivered a full editorial redesign with a client intake system that qualifies leads before the first call.</p>
+          </div>
+          <div class="project-results">
+            <div><div class="r-val">+210%</div><div class="r-key">Qualified leads</div></div>
+            <div><div class="r-val">68%</div><div class="r-key">Bounce rate drop</div></div>
+            <div><div class="r-val">$6,200</div><div class="r-key">Project value</div></div>
+          </div>
+        </div>
+        <div class="project-visual">
+          <div class="project-visual-wrap">
+            <div class="m-law">
+              <div class="m-law-acc"></div>
+              <div class="m-law-nav"><div class="m-law-logo">HARRINGTON &amp; COLE</div><div class="m-law-links"><span class="m-law-link">Practice Areas</span><span class="m-law-link">Attorneys</span><span class="m-law-link">Contact</span></div></div>
+              <div class="m-law-body">
+                <div class="m-law-l">
+                  <div>
+                    <div class="m-law-tag">M&amp;A · Corporate Law</div>
+                    <div class="m-law-title">Where deals<br><em>get done.</em></div>
+                    <div class="m-law-desc">Trusted by Fortune 500 companies for complex mergers, acquisitions, and corporate transactions since 1987.</div>
+                    <div class="m-law-btn">Request a consultation →</div>
+                  </div>
+                  <div class="m-law-svcs">
+                    <div class="m-svc"><div class="m-svc-title">M&amp;A</div><div class="m-svc-desc">Complex deal structuring</div></div>
+                    <div class="m-svc"><div class="m-svc-title">Corporate</div><div class="m-svc-desc">Entity formation</div></div>
+                    <div class="m-svc"><div class="m-svc-title">Litigation</div><div class="m-svc-desc">Commercial disputes</div></div>
+                  </div>
+                </div>
+                <div class="m-law-r"><div class="m-law-r-grid"></div><div class="m-law-orb"></div><div class="m-law-orb2"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECT 3 -->
+    <div class="project reveal">
+      <div class="project-inner">
+        <div class="project-info">
+          <div>
+            <div class="project-num">03</div>
+            <div class="project-tags">
+              <span class="project-tag">Landing Page</span>
+              <span class="project-tag">Conversion</span>
+              <span class="project-tag">Kuwait</span>
+            </div>
+            <h3 class="project-name">Al Noor <em>Properties</em></h3>
+            <p class="project-desc">A premium Kuwait real estate developer launching a new high-rise project. They needed a single landing page converting cold traffic into qualified enquiries within 30 days. We built a conversion-optimised page with animated 3D renders and a structured lead funnel.</p>
+          </div>
+          <div class="project-results">
+            <div><div class="r-val">12.4%</div><div class="r-key">Conversion rate</div></div>
+            <div><div class="r-val">847</div><div class="r-key">Leads in 30 days</div></div>
+            <div><div class="r-val">$4,000</div><div class="r-key">Project value</div></div>
+          </div>
+        </div>
+        <div class="project-visual">
+          <div class="project-visual-wrap">
+            <div class="m-lp">
+              <div class="m-lp-g1"></div><div class="m-lp-g2"></div>
+              <div class="m-lp-orb lp-o1"></div><div class="m-lp-orb lp-o2"></div><div class="m-lp-orb lp-o3"></div>
+              <div class="m-lp-nav"><div class="m-lp-logo">Al Noor Properties</div><div class="m-lp-cta">Register Now</div></div>
+              <div class="m-lp-body">
+                <div class="m-lp-badge">Now Launching · Kuwait City</div>
+                <div class="m-lp-title">Skyline Tower<br><em>Residences</em></div>
+                <div class="m-lp-sub">54 floors of ultra-luxury living above Kuwait City. Limited units available.</div>
+                <div class="m-lp-form"><input class="m-lp-in" placeholder="your@email.com" readonly><button class="m-lp-sub-btn">Register →</button></div>
+                <div class="m-lp-metrics">
+                  <div><div class="m-lp-mv">54</div><div class="m-lp-mk">Floors</div></div>
+                  <div><div class="m-lp-mv">Q4 '26</div><div class="m-lp-mk">Handover</div></div>
+                  <div><div class="m-lp-mv">120</div><div class="m-lp-mk">Units</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" class="services-section">
+  <div class="svc-header">
+    <div>
+      <div class="s-label reveal">What we do</div>
+      <h2 class="s-title reveal d1">Built for <em>high-stakes</em> brands</h2>
+    </div>
+    <p class="svc-header-right reveal d2">We don't build websites. We build revenue machines that happen to look extraordinary.</p>
+  </div>
+  <div class="svc-grid">
+    <div class="svc-card reveal">
+      <span class="svc-arr">↗</span>
+      <div class="svc-icon-wrap"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+      <div class="svc-name">Website Redesign</div>
+      <div class="svc-desc">Full conversion-focused redesign. New design language, UX architecture, and lead funnels that turn visitors into clients.</div>
+      <div class="svc-price">From $3,500</div>
+    </div>
+    <div class="svc-card reveal d1">
+      <span class="svc-arr">↗</span>
+      <div class="svc-icon-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg></div>
+      <div class="svc-name">3D Spline Experiences</div>
+      <div class="svc-desc">Interactive 3D web elements via Spline. Property explorers, product visualisers, hero animations no competitor is offering.</div>
+      <div class="svc-price">From $2,000</div>
+    </div>
+    <div class="svc-card reveal d2">
+      <span class="svc-arr">↗</span>
+      <div class="svc-icon-wrap"><svg viewBox="0 0 24 24"><path d="M2 20h20M6 20V10M12 20V4M18 20v-6"/></svg></div>
+      <div class="svc-name">Landing Pages</div>
+      <div class="svc-desc">High-converting single-page experiences for product launches, lead generation, and campaign traffic.</div>
+      <div class="svc-price">From $1,800</div>
+    </div>
+    <div class="svc-card reveal d3">
+      <span class="svc-arr">↗</span>
+      <div class="svc-icon-wrap"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+      <div class="svc-name">Conversion Optimisation</div>
+      <div class="svc-desc">Audit and rebuild your existing site's conversion flow. CTAs, forms, funnels — every touchpoint optimised for revenue.</div>
+      <div class="svc-price">From $1,500</div>
+    </div>
+  </div>
+</section>
+
+<!-- CAROUSEL — Testimonials/Results -->
+<section class="carousel-section">
+  <div class="s-label reveal">Client results</div>
+  <h2 class="s-title reveal d1">What happens <em>after</em> launch</h2>
+  <div class="carousel-track-wrap">
+    <div class="carousel-track" id="cTrack">
+      <div class="c-card"><div class="c-num">01</div><div class="c-title">340% more enquiries</div><div class="c-desc">A London luxury real estate firm went from 8 monthly enquiries to 35 in the first 60 days after launching their redesigned site with a Spline 3D property viewer.</div></div>
+      <div class="c-card"><div class="c-num">02</div><div class="c-title">68% bounce rate drop</div><div class="c-desc">A Manhattan law firm's bounce rate fell from 74% to 24% after we rebuilt their homepage with a clear client journey, authority signals, and a smart lead intake form.</div></div>
+      <div class="c-card"><div class="c-num">03</div><div class="c-title">12.4% landing page CVR</div><div class="c-desc">A Kuwait property developer's launch page converted 12.4% of cold paid traffic — 4× the industry average — generating 847 qualified leads in the first month.</div></div>
+      <div class="c-card"><div class="c-num">04</div><div class="c-title">$280K in new deals</div><div class="c-desc">A Dubai-based luxury service firm attributed $280K in new client deals directly to inbound enquiries from their new website within the first quarter post-launch.</div></div>
+      <div class="c-card"><div class="c-num">05</div><div class="c-title">3× avg session time</div><div class="c-desc">An architecture studio's average session duration tripled after we introduced an interactive 3D portfolio experience — keeping prospects engaged and building trust before the first call.</div></div>
+    </div>
+  </div>
+  <div class="carousel-controls">
+    <button class="c-btn" onclick="carouselPrev()">←</button>
+    <button class="c-btn" onclick="carouselNext()">→</button>
+    <div class="c-dots" id="cDots"></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="pricing-section">
+  <div class="s-label reveal">Investment</div>
+  <h2 class="s-title reveal d1">Transparent <em>pricing</em></h2>
+  <div class="pricing-grid">
+    <div class="price-card reveal">
+      <div class="price-label">Starter</div>
+      <div class="price-name">Base Package</div>
+      <div class="price-amount"><span>$</span>5,000</div>
+      <div class="price-total">Full website redesign</div>
+      <div class="price-breakdown">
+        <div class="price-line"><span>Website Redesign</span><span class="pval">$3,500</span></div>
+        <div class="price-line"><span>Conversion Architecture</span><span class="pval">$1,000</span></div>
+        <div class="price-line"><span>30-Day Post-Launch Support</span><span class="pval">$500</span></div>
+      </div>
+      <div class="price-bonuses">
+        <div class="bonus-label">Included free</div>
+        <div class="bonus-item"><span class="bonus-dot"></span>1 Custom Pitch Deck</div>
+        <div class="bonus-item"><span class="bonus-dot"></span>5 LinkedIn Post Templates</div>
+        <div class="bonus-item"><span class="bonus-dot"></span>5 Social Media Creatives</div>
+      </div>
+      <a href="mailto:hello.prasannainteractive@gmail.com" class="price-cta">Get started →</a>
+    </div>
+    <div class="price-card featured reveal d1">
+      <div class="price-label">Premium</div>
+      <div class="price-name">Full Experience</div>
+      <div class="price-amount"><span>$</span>10,000</div>
+      <div class="price-total">Everything — the complete package</div>
+      <div class="price-breakdown">
+        <div class="price-line"><span>Base Package</span><span class="pval">$5,000</span></div>
+        <div class="price-line"><span>Interactive Layer</span><span class="pval">$2,000</span></div>
+        <div class="price-line"><span>3D Spline Experience</span><span class="pval">$3,000</span></div>
+      </div>
+      <div class="price-bonuses">
+        <div class="bonus-label">Included free (worth $2,400)</div>
+        <div class="bonus-item"><span class="bonus-dot"></span>1 Custom Pitch Deck</div>
+        <div class="bonus-item"><span class="bonus-dot"></span>5 LinkedIn Post Templates</div>
+        <div class="bonus-item"><span class="bonus-dot"></span>5 Social Media Creatives</div>
+      </div>
+      <a href="mailto:hello.prasannainteractive@gmail.com" class="price-cta">Start your project →</a>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process-section">
+  <div class="s-label reveal">How it works</div>
+  <h2 class="s-title reveal d1">From brief to <em>live</em> in 3 weeks</h2>
+  <div class="process-grid">
+    <div class="p-step reveal"><div class="p-num">01</div><div class="p-name">Discovery call</div><div class="p-desc">30 minutes. We audit your site live, find the 3 biggest revenue leaks, and scope the project clearly.</div></div>
+    <div class="p-step reveal d1"><div class="p-num">02</div><div class="p-name">Strategy & concept</div><div class="p-desc">Design direction, sitemap, and conversion strategy. You approve everything before a pixel is built.</div></div>
+    <div class="p-step reveal d2"><div class="p-num">03</div><div class="p-name">Design & build</div><div class="p-desc">Full build in Webflow or custom code. Staging in 7 days. Two revision rounds included.</div></div>
+    <div class="p-step reveal d3"><div class="p-num">04</div><div class="p-name">Launch & optimise</div><div class="p-desc">Go live, monitor the first 30 days, and make conversion tweaks based on real user data.</div></div>
+  </div>
+</section>
+
+<!-- FOUNDER -->
+<section class="founder-section">
+  <div class="founder-grid">
+    <div class="founder-visual reveal-left">
+      <div class="founder-avatar"><div class="founder-initials">PK</div></div>
+      <div class="founder-badge">
+        <div class="f-name">Prasanna Kumar</div>
+        <div class="f-title">Founder, Prasanna Interactive</div>
+      </div>
+    </div>
+    <div class="founder-info reveal-right">
+      <blockquote class="founder-quote">"Most agencies sell you a website. We sell you a <em>revenue system</em> that happens to look extraordinary."</blockquote>
+      <p class="founder-desc">I started Prasanna Interactive because I was tired of seeing incredible businesses lose clients to competitors with better-looking websites. Every project we take on has one north star: making our clients more money. The 3D experiences, the cinematic design, the conversion architecture — it all serves that one goal.</p>
+      <div class="founder-contact">
+        <div class="f-contact-item">
+          <div class="f-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+          <a href="mailto:hello.prasannainteractive@gmail.com">hello.prasannainteractive@gmail.com</a>
+        </div>
+        <div class="f-contact-item">
+          <div class="f-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.81 19.79 19.79 0 01.0 2.18 2 2 0 012 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14v2.92z"/></svg></div>
+          <a href="tel:+919515960529">+91 9515960529</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact-section">
+  <div class="s-label reveal" style="justify-content:center;">Ready to start?</div>
+  <h2 class="s-title reveal d1" style="text-align:center;">Let's build something<br><em>remarkable.</em></h2>
+  <p class="contact-sub reveal d2">We take on 3 projects per month. If you're serious about turning your website into your best salesperson, let's talk.</p>
+  <div class="contact-phone reveal d2"><a href="tel:+919515960529">+91 9515960529</a></div>
+  <a href="mailto:hello.prasannainteractive@gmail.com" class="contact-email reveal d3">hello.prasannainteractive@gmail.com</a>
+  <div class="contact-ctas reveal d4">
+    <a href="mailto:hello.prasannainteractive@gmail.com" class="btn-primary">Send an email</a>
+    <a href="#work" class="btn-ghost">See our work <span class="arr">→</span></a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-logo">Prasanna<span>.</span></div>
+  <div class="f-copy">© 2026 Prasanna Interactive — Premium Web Design</div>
+  <div class="f-links">
+    <a href="#work" class="f-link">Work</a>
+    <a href="#services" class="f-link">Services</a>
+    <a href="#pricing" class="f-link">Pricing</a>
+    <a href="#contact" class="f-link">Contact</a>
+  </div>
+</footer>
+
+<script>
+/* ─── LOADER ─── */
+(function(){
+  const bar=document.getElementById('lbar'), pct=document.getElementById('lpct'), loader=document.getElementById('loader');
+  let p=0;
+  const iv=setInterval(()=>{
+    p+=Math.random()*12+3; if(p>100)p=100;
+    bar.style.width=p+'%';
+    pct.textContent=Math.floor(p)+'%';
+    if(p>=100){
+      clearInterval(iv);
+      setTimeout(()=>{
+        loader.style.animation='fadeOut 0.7s forwards';
+        setTimeout(()=>{loader.style.display='none';},700);
+      },300);
+    }
+  },80);
+})();
+
+/* ─── CURSOR ─── */
+const cur=document.getElementById('cur'), ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function animR(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animR);})();
+document.querySelectorAll('a,button,.svc-card,.c-card,.project').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hover-active'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hover-active'));
+});
+document.addEventListener('mousedown',()=>document.body.classList.add('click-active'));
+document.addEventListener('mouseup',()=>document.body.classList.remove('click-active'));
+
+/* ─── NAV SCROLL ─── */
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',scrollY>60);
+});
+
+/* ─── MENU ─── */
+function toggleMenu(){
+  const o=document.getElementById('menu-overlay'),b=document.getElementById('menuBtn');
+  o.classList.toggle('open');b.classList.toggle('open');
+}
+function closeMenu(){
+  document.getElementById('menu-overlay').classList.remove('open');
+  document.getElementById('menuBtn').classList.remove('open');
+}
+window.toggleMenu=toggleMenu; window.closeMenu=closeMenu;
+
+/* ─── 3D CANVAS HERO ─── */
+(function(){
+  const canvas=document.getElementById('canvas-hero');
+  const ctx=canvas.getContext('2d');
+  let W,H,particles=[];
+  function resize(){W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight;}
+  resize(); window.addEventListener('resize',resize);
+  class Particle{
+    constructor(){this.reset();}
+    reset(){
+      this.x=Math.random()*W; this.y=Math.random()*H;
+      this.r=Math.random()*1.5+0.3;
+      this.vx=(Math.random()-.5)*.3; this.vy=(Math.random()-.5)*.3;
+      this.alpha=Math.random()*.5+.1;
+      this.pulse=Math.random()*Math.PI*2;
+    }
+    update(){
+      this.x+=this.vx; this.y+=this.vy; this.pulse+=.015;
+      this.a2=this.alpha+Math.sin(this.pulse)*.12;
+      if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset();
+    }
+    draw(){
+      ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(200,169,106,${this.a2})`;ctx.fill();
+    }
+  }
+  for(let i=0;i<120;i++)particles.push(new Particle());
+  let mx2=W/2,my2=H/2;
+  document.getElementById('hero').addEventListener('mousemove',e=>{mx2=e.clientX;my2=e.clientY;});
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{p.update();p.draw();});
+    // draw connecting lines near mouse
+    particles.forEach(p=>{
+      const dx=p.x-mx2,dy=p.y-my2,dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<140){
+        ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(mx2,my2);
+        ctx.strokeStyle=`rgba(200,169,106,${(1-dist/140)*.2})`;ctx.lineWidth=.5;ctx.stroke();
+      }
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ─── PARALLAX ─── */
+window.addEventListener('scroll',()=>{
+  const sy=scrollY;
+  const bg=document.getElementById('pxBg');
+  const txt=document.getElementById('pxTxt');
+  if(bg)bg.style.transform=`translateY(${sy*.15}px)`;
+  if(txt)txt.style.transform=`translateY(${sy*.05}px)`;
+});
+
+/* ─── REVEAL ON SCROLL ─── */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:.12});
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el=>obs.observe(el));
+
+/* ─── CAROUSEL ─── */
+let cIdx=0;
+const track=document.getElementById('cTrack');
+const cards=track?track.querySelectorAll('.c-card'):[];
+const totalSlides=cards.length;
+const dotsWrap=document.getElementById('cDots');
+if(dotsWrap){
+  for(let i=0;i<totalSlides;i++){
+    const d=document.createElement('div');
+    d.className='c-dot'+(i===0?' active':'');
+    d.onclick=()=>goTo(i);
+    dotsWrap.appendChild(d);
+  }
+}
+function goTo(i){
+  cIdx=i;
+  const cardW=cards[0]?cards[0].offsetWidth+20:400;
+  track.style.transform=`translateX(-${cIdx*cardW}px)`;
+  document.querySelectorAll('.c-dot').forEach((d,j)=>d.classList.toggle('active',j===cIdx));
+}
+function carouselNext(){goTo((cIdx+1)%totalSlides);}
+function carouselPrev(){goTo((cIdx-1+totalSlides)%totalSlides);}
+window.carouselNext=carouselNext; window.carouselPrev=carouselPrev;
+// auto-advance
+setInterval(carouselNext,5000);
+
+/* ─── 3D TILT ON PROJECT CARDS ─── */
+document.querySelectorAll('.project').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const x=((e.clientX-r.left)/r.width-.5)*8;
+    const y=((e.clientY-r.top)/r.height-.5)*-8;
+    card.style.transform=`perspective(1000px) rotateX(${y}deg) rotateY(${x}deg)`;
+  });
+  card.addEventListener('mouseleave',()=>{
+    card.style.transform='perspective(1000px) rotateX(0) rotateY(0)';
+  });
+});
+
+/* ─── MICRO-INTERACTIONS: service cards ripple ─── */
+document.querySelectorAll('.svc-card').forEach(card=>{
+  card.addEventListener('click',e=>{
+    const ripple=document.createElement('span');
+    const r=card.getBoundingClientRect();
+    ripple.style.cssText=`position:absolute;border-radius:50%;background:rgba(200,169,106,0.15);width:4px;height:4px;top:${e.clientY-r.top}px;left:${e.clientX-r.left}px;transform:scale(0);animation:ripple .6s ease-out forwards;pointer-events:none;`;
+    card.appendChild(ripple);
+    setTimeout(()=>ripple.remove(),700);
+  });
+});
+const rStyle=document.createElement('style');
+rStyle.textContent='@keyframes ripple{to{transform:scale(80);opacity:0;}}';
+document.head.appendChild(rStyle);
+
+/* ─── SMOOTH SCROLL ─── */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+});
+
+/* ─── SCROLL-TRIGGERED NUMBER COUNT ─── */
+function countUp(el,target,suffix=''){
+  let start=0;const step=target/60;
+  const iv=setInterval(()=>{
+    start+=step; if(start>=target){start=target;clearInterval(iv);}
+    el.textContent=(suffix==='%'?start.toFixed(1):Math.floor(start))+suffix;
+  },16);
+}
+const statObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      statObs.unobserve(e.target);
+      const vals=e.target.querySelectorAll('.stat-val');
+      vals.forEach(v=>{
+        const t=v.textContent;
+        if(t.includes('$'))v.textContent=t;
+        else if(t.includes('×')){let n=parseFloat(t);countUp(v,n,'×');}
+        else if(t.includes('+')){let n=parseInt(t);countUp(v,n,'+');}
+        else{let n=parseInt(t);if(!isNaN(n))countUp(v,n);}
+      });
+    }
+  });
+},{threshold:.5});
+document.querySelectorAll('.hero-stats').forEach(el=>statObs.observe(el));
+</script>
+</body>
+</html>
